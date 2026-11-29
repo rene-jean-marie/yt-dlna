@@ -249,6 +249,23 @@ extractor = zdf
 cache_ttl = 0
 title_format = {title}
 
+[services:reddit]
+# Reddit listings (subreddits, users, multireddits) are fetched by yt-dlna itself,
+# since yt-dlp only supports single posts. Playlist URL examples:
+#   r/videos   https://www.reddit.com/r/videos/top/?t=week   u/someone   user/x/m/multi
+# Only video posts are kept: Reddit-hosted videos play via their HLS stream (no login
+# needed), linked videos (YouTube etc.) are handed to yt-dlp. Leave 'extractor' unset.
+# Reddit blocks most anonymous API access, so create a "script" app at
+# https://www.reddit.com/prefs/apps and enter its credentials here (recommended),
+# or provide a cookie file with use_cookies_for_playlists = yes.
+#reddit_client_id = 
+#reddit_client_secret = 
+#use_cookies_for_playlists = yes
+#cookie_path = data/cookies-reddit.txt
+format_dash = bv*[vcodec^=avc][height<=1080]+ba[acodec^=mp4a]
+cache_ttl = 3600
+title_format = {index}. {channel}: {title} ({duration})
+
 
 # -----------------------------------------------------------------------------
 # --- [playlists] global playlist defaults ---

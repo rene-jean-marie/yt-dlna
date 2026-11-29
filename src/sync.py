@@ -14,6 +14,7 @@ import threading
 import time
 import utils
 import proxy
+import reddit
 
 _LOG_SRC = __name__
 
@@ -81,7 +82,9 @@ def run_sync(targets=None):
 
         try:
             # special handling of services that use the youtube extractor
-            if (srv_cfg['extractor'] == 'youtube' or (srv_cfg['extractor'] is None and not (raw_url.startswith('http://') or raw_url.startswith('https://')))):
+            if reddit.is_listing_url(raw_url):
+                playlist_url = raw_url
+            elif (srv_cfg['extractor'] == 'youtube' or (srv_cfg['extractor'] is None and not (raw_url.startswith('http://') or raw_url.startswith('https://')))):
                 if not (raw_url.startswith('http://') or raw_url.startswith('https://')):
                     playlist_url = f"https://www.youtube.com/playlist?list={raw_url}"
                 else:
@@ -111,12 +114,24 @@ def run_sync(targets=None):
             if limit_items > 0 and sort_by in ('none', 'default'):
                 ydl_opts['playlistend'] = limit_items
 
-            playlist = utils.extract_youtube_info(
-                playlist_url, 
-                extra_opts=ydl_opts, 
-                use_cookies=srv_cfg['use_cookies_for_playlists'],
-                cookie_path=srv_cfg['cookie_path']
-            )
+            if reddit.is_listing_url(playlist_url):
+                # subreddit/user listings are not supported by yt-dlp; fetch them directly
+                playlist = reddit.fetch_listing(
+                    playlist_url,
+                    service_name=service_name,
+                    limit_items=limit_items,
+                    use_cookies=srv_cfg['use_cookies_for_playlists'],
+                    cookie_path=srv_cfg['cookie_path']
+                )
+                if sort_by == 'reverse':
+                    playlist['entries'].reverse()
+            else:
+                playlist = utils.extract_youtube_info(
+                    playlist_url, 
+                    extra_opts=ydl_opts, 
+                    use_cookies=srv_cfg['use_cookies_for_playlists'],
+                    cookie_path=srv_cfg['cookie_path']
+                )
             video_list = []
             
             if 'entries' in playlist and playlist['entries']:

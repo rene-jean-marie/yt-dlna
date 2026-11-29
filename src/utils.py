@@ -582,7 +582,7 @@ def get_service_config(service_name='auto'):
         enable_cache = config.getboolean(service_section, 'enable_cache', fallback=global_enable_cache)
         cache_ttl = config.getint(service_section, 'cache_ttl', fallback=global_default_ttl)
         extractor_raw = sec.get('extractor', fallback='').strip().lower()
-        extractor = extractor_raw if extractor_raw else (None if service_name == 'auto' else service_name)
+        extractor = extractor_raw if extractor_raw else (None if service_name in ('auto', 'reddit') else service_name)
         fmt = sec.get('format', fallback=global_fmt).strip()
         fmt_dash = sec.get('format_dash', fallback=global_fmt_dash).strip()
         title_fmt = sec.get('title_format', fallback=global_title_fmt).strip()
@@ -593,7 +593,8 @@ def get_service_config(service_name='auto'):
         enable_cache = global_enable_cache
         cache_ttl = 18000 if service_name in ('youtube', 'auto') else global_default_ttl
         # set to None means yt-dlp auto-selects extractor
-        extractor = None if service_name == 'auto' else ('youtube' if service_name == 'youtube' else service_name)
+        # 'reddit' listings mix v.redd.it HLS and external links (YouTube etc.), so let yt-dlp auto-detect
+        extractor = None if service_name in ('auto', 'reddit') else ('youtube' if service_name == 'youtube' else service_name)
         fmt = global_fmt
         fmt_dash = global_fmt_dash
         title_fmt = global_title_fmt
